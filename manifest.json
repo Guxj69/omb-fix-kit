@@ -1,6 +1,6 @@
 {
   "repo": "Guxj69/omb-fix-kit",
-  "updated": "2026-12-09 11:01:42",
+  "updated": "2026-12-09 11:07:35",
   "note": "编号沿用本机修复包：R27/R28（R17-R20 已被 hermes 系列占用，勿复用）",
   "patches": [
     {
@@ -13,7 +13,7 @@
     {
       "id": "R28",
       "file": "patches/patch_retry5.py",
-      "sha256": "b2db6a00567f00eb0dfb0d8be86209a675629329a6c175f140c3ce1d62f21dd9",
+      "sha256": "6d4681376e4812407f679ea19fae30f9cd9e972ef6758ebb893c85876ecb4c03",
       "target": "resources/server/index.js",
       "summary": "失败重试 1 次→5 次（routine + 群内补发）"
     }
