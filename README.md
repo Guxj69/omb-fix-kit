@@ -11,8 +11,8 @@ OpenMausBot（OMB）是整包覆盖升级的：每次升级都会把 `resources/
 
 | 编号 | 脚本 | 作用 | 依赖锚点 |
 |---|---|---|---|
-| R18 | `patches/patch_room_cap.py` | 解除「群内连续 2 条 bot 消息无人回复即封嘴」 | `unanswered3>=2?refuse8("escalate"` |
-| R19 | `patches/patch_retry5.py` | 失败自动重试 1 次 → 5 次（routine 与群内补发各 5 次） | `run8.retried!==void 0?!1:(run8.status="queued"` 等 3 处 |
+| R27 | `patches/patch_room_cap.py` | 解除「群内连续 2 条 bot 消息无人回复即封嘴」 | `unanswered3>=2?refuse8("escalate"` |
+| R28 | `patches/patch_retry5.py` | 失败自动重试 1 次 → 5 次（routine 与群内补发各 5 次） | `run8.retried!==void 0?!1:(run8.status="queued"` 等 3 处 |
 
 ## 用法
 

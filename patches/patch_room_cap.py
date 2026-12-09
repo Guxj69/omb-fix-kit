@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""R18：解除「群里已有 2 条 bot 消息没人回就封嘴」的上限。
+"""R27：解除「群里已有 2 条 bot 消息没人回就封嘴」的上限。
 
 现象（2026-12-08/09 实测）：
     群聊里连续 2 条 bot 发言没有真人接话，之后任何 bot 再发都被拒：
@@ -49,16 +49,16 @@ def state():
 def apply():
     st, path = state()
     if st == "patched":
-        print("R18 已是打好状态，跳过（%s）" % os.path.basename(path))
+        print("R27 已是打好状态，跳过（%s）" % os.path.basename(path))
         return 0
     if st != "pending":
-        print("R18 锚点没找到（程序结构变了），不擅自改")
+        print("R27 锚点没找到（程序结构变了），不擅自改")
         return 2
     s = T.read(path)
     if s.count(OLD) != 1:
-        print("R18 锚点不唯一（%d），中止" % s.count(OLD))
+        print("R27 锚点不唯一（%d），中止" % s.count(OLD))
         return 2
-    backup = "%s.bak-%s-before-r18-roomcap" % (path, time.strftime("%Y%m%d-%H%M%S"))
+    backup = "%s.bak-%s-before-r27-roomcap" % (path, time.strftime("%Y%m%d-%H%M%S"))
     shutil.copy2(path, backup)
     s2 = s.replace(OLD, NEW)
     with open(path, "wb") as f:
@@ -66,9 +66,9 @@ def apply():
     ok, err = T.node_check(path)
     if not ok:
         shutil.copy2(backup, path)
-        print("R18 语法检查失败，已回滚：%s" % err[:300])
+        print("R27 语法检查失败，已回滚：%s" % err[:300])
         return 3
-    print("R18 已打补丁到 %s（+%d 字节），备份 %s"
+    print("R27 已打补丁到 %s（+%d 字节），备份 %s"
           % (os.path.basename(path), os.path.getsize(path) - os.path.getsize(backup),
              os.path.basename(backup)))
     return 0
@@ -76,7 +76,7 @@ def apply():
 
 def revert():
     d = T.SERVER
-    cands = sorted([f for f in os.listdir(d) if ".bak-" in f and "before-r18-roomcap" in f])
+    cands = sorted([f for f in os.listdir(d) if ".bak-" in f and ("before-r27-roomcap" in f or "before-r18-roomcap" in f)])
     if not cands:
         print("没有可用备份")
         return 2
@@ -91,8 +91,8 @@ if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else "--check"
     if arg == "--check":
         st, p = state()
-        print({"patched": "R18 已打", "pending": "R18 待打（锚点可用）",
-               "unknown": "R18 未知（程序结构变了）"}[st])
+        print({"patched": "R27 已打", "pending": "R27 待打（锚点可用）",
+               "unknown": "R27 未知（程序结构变了）"}[st])
         if p:
             print("文件：%s" % p)
         sys.exit(0 if st == "patched" else 1)

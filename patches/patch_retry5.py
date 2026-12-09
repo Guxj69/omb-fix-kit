@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""R19：失败重试 1 次 -> 5 次（含群内自动补发）。
+"""R28：失败重试 1 次 -> 5 次（含群内自动补发）。
 
 现象（2026-12-08/09 实测）：
     routine 一次失败后只重排 1 次（requeueOnce 里 run8.retried 一旦有值就永久
@@ -53,12 +53,22 @@ def locate():
 
 
 def state():
+    """逐处判定，允许"打了一半"（OMB 升级只冲掉其中一处也能补）。
+
+    patched：B、C 都已是新串
+    pending：任一处仍是旧串，且旧串/新串至少一边能定位（可补）
+    unknown：新旧串都找不到 —— 官方改了这段代码，需要人重新适配
+    """
     p, s = locate()
     if not p:
         return "unknown", None
-    if B_NEW in s and C_NEW in s and B_OLD not in s and C_OLD not in s:
+    b_done = B_NEW in s
+    c_done = C_NEW in s
+    b_todo = B_OLD in s
+    c_todo = C_OLD in s
+    if b_done and c_done and not b_todo and not c_todo:
         return "patched", p
-    if B_OLD in s and C_OLD in s:
+    if (b_todo or c_todo) and (b_done or b_todo) and (c_done or c_todo):
         return "pending", p
     return "unknown", p
 
@@ -66,23 +76,26 @@ def state():
 def apply():
     st, path = state()
     if st == "patched":
-        print("R19 已是打好状态，跳过（%s）" % os.path.basename(path))
+        print("R28 已是打好状态，跳过（%s）" % os.path.basename(path))
         return 0
     if st != "pending":
-        print("R19 锚点没找到（程序结构变了），不擅自改")
+        print("R28 锚点没找到（程序结构变了），不擅自改")
         return 2
 
     s = T.read(path)
-    for old in (B_OLD, C_OLD):
+    todo = [(o, n) for o, n in ((B_OLD, B_NEW), (C_OLD, C_NEW)) if o in s]
+    for old, _new in todo:
         n = s.count(old)
         if n != 1:
-            print("R19 锚点不唯一（%d）：%s" % (n, old[:60]))
+            print("R28 锚点不唯一（%d）：%s" % (n, old[:60]))
             return 2
 
-    backup = "%s.bak-%s-before-r19-retry5" % (path, time.strftime("%Y%m%d-%H%M%S"))
+    backup = "%s.bak-%s-before-r28-retry5" % (path, time.strftime("%Y%m%d-%H%M%S"))
     shutil.copy2(path, backup)
 
-    s2 = s.replace(B_OLD, B_NEW).replace(C_OLD, C_NEW)
+    s2 = s
+    for old, new in todo:
+        s2 = s2.replace(old, new)
     dcount = s2.count(D_OLD)
     if dcount == 3:
         s2 = s2.replace(D_OLD, D_NEW)
@@ -92,9 +105,9 @@ def apply():
     ok, err = T.node_check(path)
     if not ok:
         shutil.copy2(backup, path)
-        print("R19 语法检查失败，已回滚：%s" % err[:300])
+        print("R28 语法检查失败，已回滚：%s" % err[:300])
         return 3
-    print("R19 已打补丁到 %s（+%d 字节，文案改 %d 处），备份 %s"
+    print("R28 已打补丁到 %s（+%d 字节，文案改 %d 处），备份 %s"
           % (os.path.basename(path), os.path.getsize(path) - os.path.getsize(backup),
              dcount, os.path.basename(backup)))
     return 0
@@ -102,7 +115,7 @@ def apply():
 
 def revert():
     d = T.SERVER
-    cands = sorted([f for f in os.listdir(d) if ".bak-" in f and "before-r19-retry5" in f])
+    cands = sorted([f for f in os.listdir(d) if ".bak-" in f and ("before-r28-retry5" in f or "before-r19-retry5" in f)])
     if not cands:
         print("没有可用备份")
         return 2
@@ -117,8 +130,8 @@ if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else "--check"
     if arg == "--check":
         st, p = state()
-        print({"patched": "R19 已打", "pending": "R19 待打（锚点可用）",
-               "unknown": "R19 未知（程序结构变了）"}[st])
+        print({"patched": "R28 已打", "pending": "R28 待打（锚点可用）",
+               "unknown": "R28 未知（程序结构变了）"}[st])
         if p:
             print("文件：%s" % p)
         sys.exit(0 if st == "patched" else 1)
