@@ -1,0 +1,20 @@
+{
+  "repo": "szsm6666/omb-fix-kit",
+  "updated": "2026-12-09 10:53:42",
+  "patches": [
+    {
+      "id": "R18",
+      "file": "patches/patch_room_cap.py",
+      "sha256": "562d13dc9b22ec4fb3b26adc75be26534cdfec2d1d1db38ee4063d029c3a42de",
+      "target": "resources/server/index.js",
+      "summary": "解除群聊 2 条未回复即封嘴"
+    },
+    {
+      "id": "R19",
+      "file": "patches/patch_retry5.py",
+      "sha256": "4c0fdf0085ebf851d20c687706f8256a357a46cd58c487e9ffc2ac9fe0e3459c",
+      "target": "resources/server/index.js",
+      "summary": "失败重试 1 次→5 次（routine + 群内补发）"
+    }
+  ]
+}
