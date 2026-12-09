@@ -38,6 +38,9 @@ C_OLD = ('if(roomRetries.get(threadId)===asked2)return report({retried:!0}),!0;'
 C_NEW = ('let key2=threadId+"#"+asked2,tries2=roomRetries.get(key2)??0;'
          'if(tries2>=5)return report({retried:!0}),!0;roomRetries.set(key2,tries2+1),')
 
+E_OLD = 'attempts:run8.retried!==void 0&&run8.status!=="queued"?2:1'
+E_NEW = 'attempts:run8.status!=="queued"?(run8.retries??(run8.retried!==void 0?1:0))+1:1'
+
 D_OLD = "by itself, once:"
 D_NEW = "by itself again:"
 
@@ -62,13 +65,12 @@ def state():
     p, s = locate()
     if not p:
         return "unknown", None
-    b_done = B_NEW in s
-    c_done = C_NEW in s
-    b_todo = B_OLD in s
-    c_todo = C_OLD in s
-    if b_done and c_done and not b_todo and not c_todo:
+    pairs = ((B_OLD, B_NEW), (C_OLD, C_NEW), (E_OLD, E_NEW))
+    done = [new in s for _old, new in pairs]
+    todo = [old in s for old, _new in pairs]
+    if all(done) and not any(todo):
         return "patched", p
-    if (b_todo or c_todo) and (b_done or b_todo) and (c_done or c_todo):
+    if any(todo) and all(d or t for d, t in zip(done, todo)):
         return "pending", p
     return "unknown", p
 
@@ -83,7 +85,7 @@ def apply():
         return 2
 
     s = T.read(path)
-    todo = [(o, n) for o, n in ((B_OLD, B_NEW), (C_OLD, C_NEW)) if o in s]
+    todo = [(o, n) for o, n in ((B_OLD, B_NEW), (C_OLD, C_NEW), (E_OLD, E_NEW)) if o in s]
     for old, _new in todo:
         n = s.count(old)
         if n != 1:
