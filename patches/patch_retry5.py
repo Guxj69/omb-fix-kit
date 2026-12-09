@@ -15,7 +15,7 @@
      新 run 没有 run8.retries 字段即天然从 0 起算；run 结束后对象不复用，等于成功清零。
   C. retryForRoom()：去重键从 threadId 换成 threadId+"#"+asked2，值改为次数，
      同一提问最多补发 5 次。
-  D. 三处重试提示文案 "by itself, once:" -> "by itself again:"（次数已不止一次，
+  D. 三处重试提示文案 "by itself, once:" -> "by itself:"（次数已不止一次，
      原文失实）。可选，计数 3，找不到就跳过不算失败。
 
 用法：--check / --apply / --revert
@@ -42,7 +42,7 @@ E_OLD = 'attempts:run8.retried!==void 0&&run8.status!=="queued"?2:1'
 E_NEW = 'attempts:run8.status!=="queued"?(run8.retries??(run8.retried!==void 0?1:0))+1:1'
 
 D_OLD = "by itself, once:"
-D_NEW = "by itself again:"
+D_NEW = "by itself:"
 
 MARK = "run8.retries"
 
